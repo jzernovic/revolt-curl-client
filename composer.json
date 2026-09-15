@@ -8,6 +8,11 @@
             "Efabrica\\RevoltCurlClient\\": "src/"
         }
     },
+    "autoload-dev": {
+        "psr-4": {
+            "Efabrica\\RevoltCurlClient\\Tests\\": "tests/"
+        }
+    },
     "authors": [
         {
             "name": "Richard Popelis",
@@ -24,5 +29,8 @@
     },
     "require-dev": {
         "phpunit/phpunit": "^10.5"
+    },
+    "scripts": {
+        "test": "phpunit -c phpunit.xml.dist"
     }
 }

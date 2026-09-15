@@ -361,9 +361,9 @@ final class RevoltCurlResponse implements ResponseInterface, StreamableInterface
      */
     private static function select(ClientState $multi, float $timeout): int
     {
-        if ($multi->pauseExpiries) {
-            $now = hrtime(true) / 1E9;
+        $now = hrtime(true) / 1E9;
 
+        if ($multi->pauseExpiries) {
             foreach ($multi->pauseExpiries as $id => $pauseExpiry) {
                 if ($now < $pauseExpiry) {
                     $timeout = min($timeout, $pauseExpiry - $now);
@@ -378,16 +378,19 @@ final class RevoltCurlResponse implements ResponseInterface, StreamableInterface
 
         $timeLeft = $timeout;
         do {
+            $startedAt = hrtime(true) / 1E9;
             $selected = curl_multi_select($multi->handle, 0);
             if ($selected !== 0) {
                 return $selected;
             }
-            delay(self::DELAY);
-            $timeLeft -= self::DELAY;
+            // Amp\delay rejects a negative argument, and a budget under a tick must not overshoot it
+            delay(min(self::DELAY, max(0.0, $timeLeft)));
+            // Charge what the tick really cost, never under a tick, so the loop always moves forward
+            $timeLeft -= max(self::DELAY, hrtime(true) / 1E9 - $startedAt);
         } while ($timeLeft > 0);
 
         if ($multi->pauseExpiries && 0 < $timeout -= hrtime(true) / 1E9 - $now) {
-            delay((int)(1E6 * $timeout));
+            delay($timeout);
         }
 
         return 0;

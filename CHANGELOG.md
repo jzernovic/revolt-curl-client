@@ -6,6 +6,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+### Fixed
+- RevoltCurlResponse::select overran the timeout it was given
+- select() slept a whole tick when asked to wait for nothing
+- Undefined variable $now when a pause was registered while select() was waiting
+
+### Added
+- Test suite for RevoltCurlResponse::select
+
+### Changed
+- Amp\delay is passed seconds, not microseconds, on the unreachable pause-expiry path
 
 ## [0.1.4] - 2025-12-18
 ### Added
